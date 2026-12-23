@@ -7,4 +7,4 @@ binding = "WHOOP_DATA"
 id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
 
 [triggers]
-crons = ["0 4 * * *"]
+crons = ["30 4 * * *"]
