@@ -4,7 +4,7 @@ compatibility_date = "2026-12-23"
 
 [[kv_namespaces]]
 binding = "WHOOP_DATA"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "91c7530fa5784fedaffcf8346bbab87d"
 
 [triggers]
 crons = ["30 4 * * *"]
