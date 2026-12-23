@@ -81,10 +81,13 @@ export default {
     if(!r.ok) return json({error:"WHOOP token exchange failed",status:r.status},502);
     const t=await r.json(); t.expires_at=Date.now()+(t.expires_in||3600)*1000;
     await env.WHOOP_DATA.put("whoop_token",JSON.stringify(t));
-    return new Response("WHOOP account connected. You can close this tab and return to your dashboard.",{headers:{"Content-Type":"text/plain","Set-Cookie":"whoop_session=connected; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=31536000"}});
+    const session=crypto.randomUUID();
+    await env.WHOOP_DATA.put("session:"+session,"1",{expirationTtl:60*60*24*30});
+    return new Response("WHOOP account connected. You can close this tab and return to your dashboard.",{headers:{"Content-Type":"text/plain","Set-Cookie":"whoop_session="+session+"; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=2592000"}});
    }
    if(url.pathname==="/api/sync" && req.method==="POST") {
-    if(cookie(req,"whoop_session")!=="connected") return json({error:"Not authorized"},401,cors(origin));
+    const session=cookie(req,"whoop_session");
+    if(!session || !(await env.WHOOP_DATA.get("session:"+session))) return json({error:"Not authorized"},401,cors(origin));
     return json(await sync(env),200,cors(origin));
    }
    if(url.pathname==="/api/data") {
