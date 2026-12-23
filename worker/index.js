@@ -91,7 +91,8 @@ export default {
     return json(await sync(env),200,cors(origin));
    }
    if(url.pathname==="/api/data") {
-    if(cookie(req,"whoop_session")!=="connected") return json({error:"Not authorized"},401,cors(origin));
+    const session=cookie(req,"whoop_session");
+    if(!session || !(await env.WHOOP_DATA.get("session:"+session))) return json({error:"Not authorized"},401,cors(origin));
     const data=await env.WHOOP_DATA.get("whoop_latest","json");
     return json(data||{connected:true,recordsAvailable:false},200,cors(origin));
    }
